@@ -113,7 +113,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         'Enable Deadline Reminders',
                         style: textTheme.titleSmall,
                       ),
-                      activeColor: AppColors.primaryGreen,
+                      activeThumbColor: AppColors.primaryGreen,
                       value: _participantRemindersEnabled,
                       onChanged: (value) {
                         setState(() => _participantRemindersEnabled = value);
@@ -215,7 +215,7 @@ class _RemindersScreenState extends State<RemindersScreen> {
                         'Enable Prep Schedule Alerts',
                         style: textTheme.titleSmall,
                       ),
-                      activeColor: AppColors.accentOrange,
+                      activeThumbColor: AppColors.accentOrange,
                       value: _adminAlertsEnabled,
                       onChanged: (value) {
                         setState(() => _adminAlertsEnabled = value);

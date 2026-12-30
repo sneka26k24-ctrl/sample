@@ -273,7 +273,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                           'Include this count in total meals served',
                           style: textTheme.bodyMedium,
                         ),
-                        activeColor: AppColors.primaryGreen,
+                        activeThumbColor: AppColors.primaryGreen,
                         value: _mealsServed,
                         onChanged: (value) {
                           setState(() => _mealsServed = value);

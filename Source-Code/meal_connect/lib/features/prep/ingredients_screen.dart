@@ -167,7 +167,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                           Expanded(
                             flex: 2,
                             child: DropdownButtonFormField<String>(
-                              value: _selectedUnit,
+                              initialValue: _selectedUnit,
                               decoration: const InputDecoration(
                                 labelText: 'Unit',
                               ),

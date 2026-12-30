@@ -202,7 +202,7 @@ class SettingsScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
-                    value: store.preferredUnitSystem,
+                    initialValue: store.preferredUnitSystem,
                     decoration: const InputDecoration(
                       prefixIcon: Icon(Icons.scale_outlined),
                     ),
@@ -229,7 +229,7 @@ class SettingsScreen extends StatelessWidget {
                       'Notify participants before deadlines',
                       style: textTheme.bodyMedium,
                     ),
-                    activeColor: AppColors.primaryGreen,
+                    activeThumbColor: AppColors.primaryGreen,
                     value: store.registrationNotificationsEnabled,
                     onChanged: store.setRegistrationNotificationsEnabled,
                   ),
@@ -243,7 +243,7 @@ class SettingsScreen extends StatelessWidget {
                       'Notify admins of upcoming meal prep',
                       style: textTheme.bodyMedium,
                     ),
-                    activeColor: AppColors.accentOrange,
+                    activeThumbColor: AppColors.accentOrange,
                     value: store.prepNotificationsEnabled,
                     onChanged: store.setPrepNotificationsEnabled,
                   ),
