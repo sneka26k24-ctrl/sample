@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/floating_bottom_nav_bar.dart';
 import '../../core/widgets/meal_connect_logo.dart';
@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
         child: IndexedStack(
           index: _selectedIndex,
           children: [
-            _OverviewTab(store: widget.store),
+            _DashboardTab(store: widget.store),
             const _EmptySectionTab(
               icon: Icons.how_to_reg_rounded,
               iconColor: AppColors.primaryGreen,
@@ -72,10 +72,10 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 }
 
-class _OverviewTab extends StatelessWidget {
+class _DashboardTab extends StatelessWidget {
   final AppStore store;
 
-  const _OverviewTab({required this.store});
+  const _DashboardTab({required this.store});
 
   @override
   Widget build(BuildContext context) {
@@ -87,19 +87,33 @@ class _OverviewTab extends StatelessWidget {
         return ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
           children: [
-            SoftCard(
-              color: AppColors.primaryGreen,
+            // Hero welcome banner with smooth green-to-orange gradient
+            Container(
               padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.deepGreen,
+                    AppColors.primaryGreen,
+                    AppColors.accentOrange,
+                  ],
+                  stops: [0.0, 0.65, 1.0],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: AppShadows.soft,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
+                      horizontal: 12,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
+                      color: Colors.white.withValues(alpha: 0.2),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
@@ -120,36 +134,62 @@ class _OverviewTab extends StatelessWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Manage meal registrations, attendance, and food preparation in one warm, organized workspace.',
+                    'Track registrations, attendance, meal planning, and served portions at a glance.',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: Colors.white.withValues(alpha: 0.92),
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            Text('Kitchen Snapshot', style: textTheme.headlineSmall),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Text('Today\'s Overview', style: textTheme.headlineSmall),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.softGreen,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    'Live',
+                    style: textTheme.labelMedium?.copyWith(
+                      color: AppColors.primaryGreen,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 12),
+            // 2x2 colorful metric cards
             Row(
               children: [
                 Expanded(
-                  child: _StatCard(
-                    label: 'Registrations',
+                  child: _MetricCard(
+                    title: 'Total\nRegistrations',
                     value: '${store.registrationCount}',
                     icon: Icons.how_to_reg_rounded,
-                    color: AppColors.primaryGreen,
-                    bgColor: AppColors.softGreen,
+                    gradientColors: const [
+                      Color(0xFF2E7D32),
+                      Color(0xFF4CAF50),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _StatCard(
-                    label: 'Attendance',
-                    value: '${store.attendanceCount}',
-                    icon: Icons.fact_check_rounded,
-                    color: AppColors.accentOrange,
-                    bgColor: AppColors.softOrange,
+                  child: _MetricCard(
+                    title: 'Expected\nAttendance',
+                    value: '${store.expectedAttendance}',
+                    icon: Icons.groups_rounded,
+                    gradientColors: const [
+                      Color(0xFFEF6C00),
+                      Color(0xFFFF9800),
+                    ],
                   ),
                 ),
               ],
@@ -158,22 +198,26 @@ class _OverviewTab extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: _StatCard(
-                    label: 'Meal Plans',
+                  child: _MetricCard(
+                    title: 'Meals\nPlanned',
                     value: '${store.mealPlanCount}',
                     icon: Icons.menu_book_rounded,
-                    color: AppColors.accentOrange,
-                    bgColor: AppColors.softOrange,
+                    gradientColors: const [
+                      Color(0xFFF57C00),
+                      Color(0xFFFFB74D),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: _StatCard(
-                    label: 'Ingredients',
-                    value: '${store.ingredientCount}',
-                    icon: Icons.eco_rounded,
-                    color: AppColors.primaryGreen,
-                    bgColor: AppColors.softGreen,
+                  child: _MetricCard(
+                    title: 'Meals\nServed',
+                    value: '${store.mealsServed}',
+                    icon: Icons.room_service_rounded,
+                    gradientColors: const [
+                      Color(0xFF1B5E20),
+                      Color(0xFF43A047),
+                    ],
                   ),
                 ),
               ],
@@ -199,11 +243,13 @@ class _OverviewTab extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Ready for a Fresh Start',
-                            style: textTheme.titleMedium),
+                        Text(
+                          'Ready for a Fresh Start',
+                          style: textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 4),
                         Text(
-                          'Storage is empty with no demo records or predefined ingredients. Use the sections below as features are added.',
+                          'Storage is empty with no demo registrations, attendance records, meal plans, or predefined ingredients.',
                           style: textTheme.bodyMedium,
                         ),
                       ],
@@ -219,45 +265,61 @@ class _OverviewTab extends StatelessWidget {
   }
 }
 
-class _StatCard extends StatelessWidget {
-  final String label;
+class _MetricCard extends StatelessWidget {
+  final String title;
   final String value;
   final IconData icon;
-  final Color color;
-  final Color bgColor;
+  final List<Color> gradientColors;
 
-  const _StatCard({
-    required this.label,
+  const _MetricCard({
+    required this.title,
     required this.value,
     required this.icon,
-    required this.color,
-    required this.bgColor,
+    required this.gradientColors,
   });
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return SoftCard(
+    return Container(
       padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradientColors,
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: AppShadows.soft,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(9),
             decoration: BoxDecoration(
-              color: bgColor,
+              color: Colors.white.withValues(alpha: 0.22),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(icon, color: color, size: 22),
+            child: Icon(icon, color: Colors.white, size: 22),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
           Text(
             value,
-            style: textTheme.headlineMedium?.copyWith(color: color),
+            style: textTheme.displaySmall?.copyWith(
+              color: Colors.white,
+              fontSize: 32,
+            ),
           ),
-          const SizedBox(height: 2),
-          Text(label, style: textTheme.bodyMedium),
+          const SizedBox(height: 4),
+          Text(
+            title,
+            style: textTheme.labelLarge?.copyWith(
+              color: Colors.white.withValues(alpha: 0.94),
+              height: 1.25,
+            ),
+          ),
         ],
       ),
     );

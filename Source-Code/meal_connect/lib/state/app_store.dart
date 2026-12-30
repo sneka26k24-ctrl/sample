@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../services/storage_service.dart';
 
 /// Holds MealConnect data in memory starting completely empty.
@@ -21,7 +21,10 @@ class AppStore extends ChangeNotifier {
   List<Map<String, dynamic>> get ingredients => List.unmodifiable(_ingredients);
 
   int get registrationCount => _registrations.length;
-  int get attendanceCount => _attendanceRecords.length;
+  int get expectedAttendance => _registrations.length;
   int get mealPlanCount => _mealPlans.length;
+  int get mealsServed =>
+      _attendanceRecords.where((r) => r['served'] == true).length;
+  int get attendanceCount => _attendanceRecords.length;
   int get ingredientCount => _ingredients.length;
 }
