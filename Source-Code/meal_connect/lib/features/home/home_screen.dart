@@ -5,6 +5,7 @@ import '../../core/widgets/meal_connect_logo.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
 import '../attendance/attendance_screen.dart';
+import '../prep/meals_screen.dart';
 import '../registrations/registration_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -49,14 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
               },
             ),
             RegistrationScreen(store: widget.store),
-            const _EmptySectionTab(
-              icon: Icons.restaurant_menu_rounded,
-              iconColor: AppColors.accentOrange,
-              iconBg: AppColors.softOrange,
-              title: 'No Meal Plans Yet',
-              subtitle:
-                  'Meal plans and ingredients you create will be organized here.',
-            ),
+            MealsScreen(store: widget.store),
             const _EmptySectionTab(
               icon: Icons.settings_rounded,
               iconColor: AppColors.primaryGreen,
