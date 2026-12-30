@@ -3,6 +3,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
 import 'ingredients_screen.dart';
+import 'wastage_screen.dart';
 
 class MealsScreen extends StatefulWidget {
   final AppStore store;
@@ -244,6 +245,53 @@ class _MealsScreenState extends State<MealsScreen> {
                         ),
                         Text(
                           '${widget.store.ingredientCount} food item(s) added',
+                          style: textTheme.bodyMedium,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textSecondary,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 12),
+            SoftCard(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => WastageScreen(store: widget.store),
+                  ),
+                );
+              },
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.softGreen,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.recycling_rounded,
+                      color: AppColors.primaryGreen,
+                      size: 22,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Food Wastage Reports',
+                          style: textTheme.titleMedium,
+                        ),
+                        Text(
+                          '${widget.store.wastageCount} leftover record(s)',
                           style: textTheme.bodyMedium,
                         ),
                       ],

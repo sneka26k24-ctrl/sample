@@ -12,6 +12,7 @@ class AppStore extends ChangeNotifier {
   final List<Map<String, dynamic>> _attendanceRecords = [];
   final List<Map<String, dynamic>> _mealPlans = [];
   final List<Map<String, dynamic>> _ingredients = [];
+  final List<Map<String, dynamic>> _wastageRecords = [];
 
   List<Map<String, dynamic>> get registrations =>
       List.unmodifiable(_registrations);
@@ -19,6 +20,8 @@ class AppStore extends ChangeNotifier {
       List.unmodifiable(_attendanceRecords);
   List<Map<String, dynamic>> get mealPlans => List.unmodifiable(_mealPlans);
   List<Map<String, dynamic>> get ingredients => List.unmodifiable(_ingredients);
+  List<Map<String, dynamic>> get wastageRecords =>
+      List.unmodifiable(_wastageRecords);
 
   int get registrationCount => _registrations.length;
   int get registeredPeopleCount => _registrations.fold<int>(
@@ -115,6 +118,20 @@ class AppStore extends ChangeNotifier {
   }
   int get attendanceCount => _attendanceRecords.length;
   int get ingredientCount => _ingredients.length;
+  int get wastageCount => _wastageRecords.length;
+  double get totalLeftoverQuantity => _wastageRecords.fold<double>(
+        0,
+        (sum, item) => sum + ((item['leftoverQuantity'] as num?)?.toDouble() ?? 0),
+      );
+  int get totalPreparedQuantity => _mealPlans.fold<int>(
+        0,
+        (sum, item) => sum + ((item['preparedQuantity'] as int?) ?? 0),
+      );
+  double get wastageRatePercent {
+    if (totalPreparedQuantity <= 0 || totalLeftoverQuantity <= 0) return 0;
+    final rate = (totalLeftoverQuantity / totalPreparedQuantity) * 100;
+    return rate > 100 ? 100 : rate;
+  }
 
   void addRegistration({
     required String name,
@@ -215,6 +232,29 @@ class AppStore extends ChangeNotifier {
 
   void removeIngredient(String id) {
     _ingredients.removeWhere((item) => item['id'] == id);
+    notifyListeners();
+  }
+
+  void recordWastage({
+    required DateTime date,
+    required String mealTitle,
+    required double leftoverQuantity,
+    required String unit,
+    String reason = '',
+  }) {
+    _wastageRecords.add({
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'date': date,
+      'mealTitle': mealTitle.trim(),
+      'leftoverQuantity': leftoverQuantity,
+      'unit': unit,
+      'reason': reason.trim(),
+    });
+    notifyListeners();
+  }
+
+  void removeWastage(String id) {
+    _wastageRecords.removeWhere((item) => item['id'] == id);
     notifyListeners();
   }
 }
