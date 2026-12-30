@@ -1,4 +1,4 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
 class SoftCard extends StatelessWidget {
@@ -7,6 +7,7 @@ class SoftCard extends StatelessWidget {
   final EdgeInsetsGeometry? margin;
   final VoidCallback? onTap;
   final Color? color;
+  final double borderRadius;
 
   const SoftCard({
     super.key,
@@ -15,28 +16,25 @@ class SoftCard extends StatelessWidget {
     this.margin,
     this.onTap,
     this.color,
+    this.borderRadius = 20,
   });
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(borderRadius);
+
     return Container(
       margin: margin,
       decoration: BoxDecoration(
         color: color ?? AppColors.cardWhite,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.shadowTint,
-            blurRadius: 16,
-            offset: Offset(0, 6),
-          ),
-        ],
+        borderRadius: radius,
+        boxShadow: AppShadows.soft,
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: radius,
         child: InkWell(
-          borderRadius: BorderRadius.circular(20),
+          borderRadius: radius,
           onTap: onTap,
           child: Padding(
             padding: padding,
