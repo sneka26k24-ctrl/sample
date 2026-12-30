@@ -34,6 +34,15 @@ class AppStore extends ChangeNotifier {
   final List<Map<String, dynamic>> _ingredients = [];
   final List<Map<String, dynamic>> _wastageRecords = [];
 
+  String _preferredUnitSystem = 'Metric (kg, g, L, ml)';
+  bool _registrationNotificationsEnabled = true;
+  bool _prepNotificationsEnabled = true;
+
+  String get preferredUnitSystem => _preferredUnitSystem;
+  bool get registrationNotificationsEnabled =>
+      _registrationNotificationsEnabled;
+  bool get prepNotificationsEnabled => _prepNotificationsEnabled;
+
   List<Map<String, dynamic>> get registrations =>
       List.unmodifiable(_registrations);
   List<Map<String, dynamic>> get attendanceRecords =>
@@ -297,5 +306,40 @@ class AppStore extends ChangeNotifier {
     _wastageRecords.removeWhere((item) => item['id'] == id);
     notifyListeners();
     storageService.deleteWastage(id);
+  }
+
+  void setPreferredUnitSystem(String unitSystem) {
+    _preferredUnitSystem = unitSystem;
+    notifyListeners();
+  }
+
+  void setRegistrationNotificationsEnabled(bool enabled) {
+    _registrationNotificationsEnabled = enabled;
+    notifyListeners();
+  }
+
+  void setPrepNotificationsEnabled(bool enabled) {
+    _prepNotificationsEnabled = enabled;
+    notifyListeners();
+  }
+
+  Future<void> clearAllData() async {
+    _registrations.clear();
+    _attendanceRecords.clear();
+    _mealPlans.clear();
+    _ingredients.clear();
+    _wastageRecords.clear();
+    notifyListeners();
+    await storageService.clearAll();
+  }
+
+  String exportBackupSummary() {
+    return 'MealConnect Backup Summary\n'
+        'Registrations: ${_registrations.length}\n'
+        'Attendance Records: ${_attendanceRecords.length}\n'
+        'Meal Plans: ${_mealPlans.length}\n'
+        'Ingredients: ${_ingredients.length}\n'
+        'Wastage Records: ${_wastageRecords.length}\n'
+        'Preferred Units: $_preferredUnitSystem';
   }
 }

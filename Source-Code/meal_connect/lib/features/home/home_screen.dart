@@ -7,8 +7,7 @@ import '../../state/app_store.dart';
 import '../attendance/attendance_screen.dart';
 import '../prep/meals_screen.dart';
 import '../registrations/registration_screen.dart';
-import '../reminders/reminders_screen.dart';
-import '../reports/reports_screen.dart';
+import '../settings/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final AppStore store;
@@ -53,7 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             RegistrationScreen(store: widget.store),
             MealsScreen(store: widget.store),
-            _SettingsTab(store: widget.store),
+            SettingsScreen(store: widget.store),
           ],
         ),
       ),

@@ -285,4 +285,13 @@ class StorageService {
     final db = await database;
     await db.delete('wastage_records', where: 'id = ?', whereArgs: [id]);
   }
+
+  Future<void> clearAll() async {
+    final db = await database;
+    await db.delete('registrations');
+    await db.delete('attendance_records');
+    await db.delete('meal_plans');
+    await db.delete('ingredients');
+    await db.delete('wastage_records');
+  }
 }
