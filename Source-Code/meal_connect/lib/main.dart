@@ -1,6 +1,6 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'core/theme/app_theme.dart';
-import 'features/home/home_screen.dart';
+import 'features/splash/splash_screen.dart';
 import 'state/app_store.dart';
 
 void main() {
@@ -19,7 +19,7 @@ class MealConnectApp extends StatelessWidget {
       title: 'MealConnect',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: HomeScreen(store: store),
+      home: SplashScreen(store: store),
     );
   }
 }
