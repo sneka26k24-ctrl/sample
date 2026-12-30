@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   static const Color primaryGreen = Color(0xFF2E7D32);
@@ -87,7 +87,7 @@ class AppTheme {
           letterSpacing: 0.1,
         ),
       ),
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: AppColors.cardWhite,
         elevation: 0,
         shape: RoundedRectangleBorder(

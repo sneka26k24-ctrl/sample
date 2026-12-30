@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
@@ -141,7 +141,7 @@ class _OverviewTab extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.18),
+                      color: Colors.white.withValues(alpha: 0.18),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Text(
@@ -164,7 +164,7 @@ class _OverviewTab extends StatelessWidget {
                   Text(
                     'Manage meal registrations, attendance, and food preparation in one warm, organized workspace.',
                     style: textTheme.bodyMedium?.copyWith(
-                      color: Colors.white.withOpacity(0.9),
+                      color: Colors.white.withValues(alpha: 0.9),
                     ),
                   ),
                 ],
