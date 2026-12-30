@@ -163,6 +163,43 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                   ),
                 ],
               ),
+              const SizedBox(height: 12),
+              SoftCard(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: AppColors.softOrange,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(
+                        Icons.auto_graph_rounded,
+                        color: AppColors.accentOrange,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Estimated Attendees: ${widget.store.expectedAttendance}',
+                            style: textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            widget.store.estimationBasis,
+                            style: textTheme.bodyMedium,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
               const SizedBox(height: 16),
               SoftCard(
                 padding: const EdgeInsets.all(20),

@@ -21,10 +21,38 @@ class AppStore extends ChangeNotifier {
   List<Map<String, dynamic>> get ingredients => List.unmodifiable(_ingredients);
 
   int get registrationCount => _registrations.length;
-  int get expectedAttendance => _registrations.fold<int>(
+  int get registeredPeopleCount => _registrations.fold<int>(
         0,
         (sum, item) => sum + ((item['peopleCount'] as int?) ?? 1),
       );
+  int get averageHistoricalAttendance {
+    if (_attendanceRecords.isEmpty) return 0;
+    return (totalActualAttendance / _attendanceRecords.length).round();
+  }
+
+  /// Estimates expected attendees using both current meal registrations
+  /// and previous attendance records.
+  int get expectedAttendance {
+    final registered = registeredPeopleCount;
+    final avgPast = averageHistoricalAttendance;
+    if (registered == 0 && avgPast == 0) return 0;
+    if (_attendanceRecords.isEmpty) return registered;
+    if (_registrations.isEmpty) return avgPast;
+    return (registered * 0.6 + avgPast * 0.4).round();
+  }
+
+  String get estimationBasis {
+    if (_registrations.isEmpty && _attendanceRecords.isEmpty) {
+      return 'Add registrations or past attendance to estimate';
+    }
+    if (_attendanceRecords.isEmpty) {
+      return 'Based on current meal registrations';
+    }
+    if (_registrations.isEmpty) {
+      return 'Based on average of ${_attendanceRecords.length} past record(s)';
+    }
+    return 'Blended: 60% registrations ($registeredPeopleCount) + 40% past avg ($averageHistoricalAttendance)';
+  }
   int get totalActualAttendance => _attendanceRecords.fold<int>(
         0,
         (sum, item) => sum + ((item['actualCount'] as int?) ?? 0),
