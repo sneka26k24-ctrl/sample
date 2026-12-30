@@ -34,7 +34,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: IndexedStack(
           index: _selectedIndex,
           children: [
-            _DashboardTab(store: widget.store),
+            _DashboardTab(
+              store: widget.store,
+              onOpenRegistration: () => setState(() => _selectedIndex = 1),
+              onOpenMeals: () => setState(() => _selectedIndex = 2),
+              onOpenAttendance: () => _showAttendanceSheet(context),
+            ),
             const _EmptySectionTab(
               icon: Icons.how_to_reg_rounded,
               iconColor: AppColors.primaryGreen,
@@ -70,12 +75,140 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+  void _showAttendanceSheet(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.creamBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
+            child: ListenableBuilder(
+              listenable: widget.store,
+              builder: (context, _) {
+                final records = widget.store.attendanceRecords;
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: AppColors.borderSubtle,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: AppColors.softGreen,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Icon(
+                            Icons.fact_check_rounded,
+                            color: AppColors.primaryGreen,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text('Attendance Records',
+                            style: textTheme.headlineSmall),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    if (records.isEmpty)
+                      SoftCard(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 28,
+                        ),
+                        child: Column(
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.all(14),
+                              decoration: const BoxDecoration(
+                                color: AppColors.softOrange,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.event_available_rounded,
+                                color: AppColors.accentOrange,
+                                size: 32,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              'No Attendance Recorded Yet',
+                              style: textTheme.titleMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(
+                              'Once guests check in for meals, their attendance status will show up here.',
+                              style: textTheme.bodyMedium,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
+                        ),
+                      )
+                    else
+                      ...records.take(5).map(
+                            (r) => SoftCard(
+                              margin: const EdgeInsets.only(bottom: 10),
+                              padding: const EdgeInsets.all(14),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.primaryGreen,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      '${r['name'] ?? 'Guest'}',
+                                      style: textTheme.titleSmall,
+                                    ),
+                                  ),
+                                  Text(
+                                    r['served'] == true ? 'Served' : 'Checked in',
+                                    style: textTheme.labelMedium?.copyWith(
+                                      color: AppColors.primaryGreen,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                  ],
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
 }
 
 class _DashboardTab extends StatelessWidget {
   final AppStore store;
+  final VoidCallback onOpenRegistration;
+  final VoidCallback onOpenMeals;
+  final VoidCallback onOpenAttendance;
 
-  const _DashboardTab({required this.store});
+  const _DashboardTab({
+    required this.store,
+    required this.onOpenRegistration,
+    required this.onOpenMeals,
+    required this.onOpenAttendance,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -222,45 +355,176 @@ class _DashboardTab extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 20),
-            SoftCard(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: AppColors.softOrange,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: const Icon(
-                      Icons.inventory_2_outlined,
-                      color: AppColors.accentOrange,
-                    ),
+            const SizedBox(height: 22),
+            Text('Quick Shortcuts', style: textTheme.headlineSmall),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: _ShortcutCard(
+                    title: 'Create Meal\nPlan',
+                    icon: Icons.add_circle_outline_rounded,
+                    color: AppColors.accentOrange,
+                    bgColor: AppColors.softOrange,
+                    onTap: onOpenMeals,
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Ready for a Fresh Start',
-                          style: textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          'Storage is empty with no demo registrations, attendance records, meal plans, or predefined ingredients.',
-                          style: textTheme.bodyMedium,
-                        ),
-                      ],
-                    ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _ShortcutCard(
+                    title: 'View\nAttendance',
+                    icon: Icons.fact_check_rounded,
+                    color: AppColors.primaryGreen,
+                    bgColor: AppColors.softGreen,
+                    onTap: onOpenAttendance,
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
+            const SizedBox(height: 22),
+            Row(
+              children: [
+                Text(
+                  'Recent Meal Registrations',
+                  style: textTheme.headlineSmall,
+                ),
+                const Spacer(),
+                TextButton(
+                  onPressed: onOpenRegistration,
+                  child: const Text('See all'),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (store.registrations.isEmpty)
+              SoftCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 26,
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: const BoxDecoration(
+                        color: AppColors.softGreen,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.how_to_reg_rounded,
+                        color: AppColors.primaryGreen,
+                        size: 32,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'No Meal Registrations Yet',
+                      style: textTheme.titleMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Start adding registrations and the latest entries will appear right here.',
+                      style: textTheme.bodyMedium,
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    ElevatedButton.icon(
+                      onPressed: onOpenRegistration,
+                      icon: const Icon(Icons.person_add_alt_1_rounded, size: 18),
+                      label: const Text('Go to Registration'),
+                    ),
+                  ],
+                ),
+              )
+            else
+              ...store.registrations.reversed.take(5).map(
+                    (entry) => SoftCard(
+                      margin: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.all(14),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(10),
+                            decoration: BoxDecoration(
+                              color: AppColors.softGreen,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.person_rounded,
+                              color: AppColors.primaryGreen,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${entry['name'] ?? 'Guest'}',
+                                  style: textTheme.titleSmall,
+                                ),
+                                if (entry['mealType'] != null)
+                                  Text(
+                                    '${entry['mealType']}',
+                                    style: textTheme.bodyMedium,
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
           ],
         );
       },
+    );
+  }
+}
+
+class _ShortcutCard extends StatelessWidget {
+  final String title;
+  final IconData icon;
+  final Color color;
+  final Color bgColor;
+  final VoidCallback onTap;
+
+  const _ShortcutCard({
+    required this.title,
+    required this.icon,
+    required this.color,
+    required this.bgColor,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return SoftCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: bgColor,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Icon(icon, color: color, size: 22),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              title,
+              style: textTheme.titleSmall?.copyWith(height: 1.25),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
