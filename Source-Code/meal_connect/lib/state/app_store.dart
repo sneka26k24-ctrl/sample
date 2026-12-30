@@ -150,4 +150,23 @@ class AppStore extends ChangeNotifier {
     _mealPlans.removeWhere((item) => item['id'] == id);
     notifyListeners();
   }
+
+  void addIngredient({
+    required String name,
+    required double quantity,
+    required String unit,
+  }) {
+    _ingredients.add({
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'name': name.trim(),
+      'quantity': quantity,
+      'unit': unit,
+    });
+    notifyListeners();
+  }
+
+  void removeIngredient(String id) {
+    _ingredients.removeWhere((item) => item['id'] == id);
+    notifyListeners();
+  }
 }
