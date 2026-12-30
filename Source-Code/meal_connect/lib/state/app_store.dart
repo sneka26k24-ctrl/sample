@@ -77,6 +77,24 @@ class AppStore extends ChangeNotifier {
     final sessions = _mealPlans.isEmpty ? 1 : _mealPlans.length;
     return 'Covers max of registered ($registeredPeopleCount) & estimated ($expectedAttendance) × $sessions meal session(s)';
   }
+
+  /// Generates scaled ingredient quantities based on planned meals
+  /// and estimated attendance. Uses only user-added ingredients.
+  List<Map<String, dynamic>> get generatedIngredientList {
+    if (_ingredients.isEmpty) return const [];
+    final factor = totalRequiredMeals == 0 ? 1 : totalRequiredMeals;
+    return _ingredients.map((item) {
+      final baseQty = (item['quantity'] as num?)?.toDouble() ?? 0;
+      return {
+        'id': item['id'],
+        'name': item['name'],
+        'unit': item['unit'],
+        'perMealQuantity': baseQty,
+        'requiredQuantity': baseQty * factor,
+        'mealsFactor': factor,
+      };
+    }).toList();
+  }
   int get totalActualAttendance => _attendanceRecords.fold<int>(
         0,
         (sum, item) => sum + ((item['actualCount'] as int?) ?? 0),

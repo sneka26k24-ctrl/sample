@@ -259,7 +259,7 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                     ],
                   ),
                 )
-              else
+              else ...[
                 ...ingredients.reversed.map((item) {
                   return SoftCard(
                     margin: const EdgeInsets.only(bottom: 10),
@@ -314,6 +314,77 @@ class _IngredientsScreenState extends State<IngredientsScreen> {
                     ),
                   );
                 }),
+                const SizedBox(height: 16),
+                SoftCard(
+                  color: AppColors.softGreen,
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.cardWhite,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.checklist_rounded,
+                              color: AppColors.primaryGreen,
+                              size: 20,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              'Generated Ingredient List',
+                              style: textTheme.titleMedium?.copyWith(
+                                color: AppColors.primaryGreen,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        widget.store.totalRequiredMeals == 0
+                            ? 'Showing base quantities. Add planned meals & attendance to auto-scale.'
+                            : 'Auto-calculated for ${widget.store.totalRequiredMeals} total meal(s) (${widget.store.mealPlanCount == 0 ? 1 : widget.store.mealPlanCount} plan × ${widget.store.requiredMealsPerSession} attendees).',
+                        style: textTheme.bodyMedium,
+                      ),
+                      const SizedBox(height: 12),
+                      ...widget.store.generatedIngredientList.map(
+                        (gen) => Padding(
+                          padding: const EdgeInsets.only(bottom: 8),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.check_circle_outline_rounded,
+                                size: 18,
+                                color: AppColors.primaryGreen,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${gen['name'] ?? ''}',
+                                  style: textTheme.titleSmall,
+                                ),
+                              ),
+                              Text(
+                                '${_formatQuantity(gen['requiredQuantity'])} ${gen['unit'] ?? ''}',
+                                style: textTheme.titleSmall?.copyWith(
+                                  color: AppColors.accentOrange,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ],
           );
         },
