@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/floating_bottom_nav_bar.dart';
 import '../../core/widgets/meal_connect_logo.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
@@ -19,6 +20,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBody: true,
       appBar: AppBar(
         title: const Row(
           children: [
@@ -42,63 +44,29 @@ class _HomeScreenState extends State<HomeScreen> {
                   'Registrations added for your community kitchen will appear here.',
             ),
             const _EmptySectionTab(
-              icon: Icons.fact_check_rounded,
+              icon: Icons.restaurant_menu_rounded,
               iconColor: AppColors.accentOrange,
               iconBg: AppColors.softOrange,
-              title: 'No Attendance Records Yet',
-              subtitle:
-                  'Check-ins and served meal logs will be tracked here as you record them.',
-            ),
-            const _EmptySectionTab(
-              icon: Icons.soup_kitchen_rounded,
-              iconColor: AppColors.primaryGreen,
-              iconBg: AppColors.softGreen,
-              title: 'No Food Prep Plans Yet',
+              title: 'No Meal Plans Yet',
               subtitle:
                   'Meal plans and ingredients you create will be organized here.',
+            ),
+            const _EmptySectionTab(
+              icon: Icons.settings_rounded,
+              iconColor: AppColors.primaryGreen,
+              iconBg: AppColors.softGreen,
+              title: 'Kitchen Settings',
+              subtitle:
+                  'Manage your MealConnect preferences and storage options here.',
             ),
           ],
         ),
       ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppColors.cardWhite,
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.shadowTint,
-              blurRadius: 16,
-              offset: Offset(0, -4),
-            ),
-          ],
-        ),
-        child: NavigationBar(
-          selectedIndex: _selectedIndex,
-          onDestinationSelected: (index) {
-            setState(() => _selectedIndex = index);
-          },
-          destinations: const [
-            NavigationDestination(
-              icon: Icon(Icons.dashboard_outlined),
-              selectedIcon: Icon(Icons.dashboard_rounded),
-              label: 'Overview',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.how_to_reg_outlined),
-              selectedIcon: Icon(Icons.how_to_reg_rounded),
-              label: 'Register',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.fact_check_outlined),
-              selectedIcon: Icon(Icons.fact_check_rounded),
-              label: 'Attendance',
-            ),
-            NavigationDestination(
-              icon: Icon(Icons.soup_kitchen_outlined),
-              selectedIcon: Icon(Icons.soup_kitchen_rounded),
-              label: 'Prep',
-            ),
-          ],
-        ),
+      bottomNavigationBar: FloatingBottomNavBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: (index) {
+          setState(() => _selectedIndex = index);
+        },
       ),
     );
   }
@@ -117,7 +85,7 @@ class _OverviewTab extends StatelessWidget {
       listenable: store,
       builder: (context, _) {
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
           children: [
             SoftCard(
               color: AppColors.primaryGreen,
