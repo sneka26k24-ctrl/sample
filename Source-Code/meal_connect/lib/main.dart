@@ -3,9 +3,11 @@ import 'core/theme/app_theme.dart';
 import 'features/splash/splash_screen.dart';
 import 'state/app_store.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(MealConnectApp(store: AppStore()));
+  final store = AppStore();
+  await store.loadFromStorage();
+  runApp(MealConnectApp(store: store));
 }
 
 class MealConnectApp extends StatelessWidget {

@@ -6,7 +6,27 @@ import '../services/storage_service.dart';
 class AppStore extends ChangeNotifier {
   final StorageService storageService;
 
-  AppStore({this.storageService = const StorageService()});
+  AppStore({StorageService? storageService})
+      : storageService = storageService ?? StorageService();
+
+  Future<void> loadFromStorage() async {
+    _registrations
+      ..clear()
+      ..addAll(await storageService.loadRegistrations());
+    _attendanceRecords
+      ..clear()
+      ..addAll(await storageService.loadAttendanceRecords());
+    _mealPlans
+      ..clear()
+      ..addAll(await storageService.loadMealPlans());
+    _ingredients
+      ..clear()
+      ..addAll(await storageService.loadIngredients());
+    _wastageRecords
+      ..clear()
+      ..addAll(await storageService.loadWastageRecords());
+    notifyListeners();
+  }
 
   final List<Map<String, dynamic>> _registrations = [];
   final List<Map<String, dynamic>> _attendanceRecords = [];
@@ -139,19 +159,22 @@ class AppStore extends ChangeNotifier {
     required int peopleCount,
     required DateTime mealDate,
   }) {
-    _registrations.add({
+    final item = {
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'name': name.trim(),
       'contactNumber': contactNumber.trim(),
       'peopleCount': peopleCount,
       'mealDate': mealDate,
-    });
+    };
+    _registrations.add(item);
     notifyListeners();
+    storageService.insertRegistration(item);
   }
 
   void removeRegistration(String id) {
     _registrations.removeWhere((item) => item['id'] == id);
     notifyListeners();
+    storageService.deleteRegistration(id);
   }
 
   void recordAttendance({
@@ -160,19 +183,22 @@ class AppStore extends ChangeNotifier {
     String note = '',
     bool served = true,
   }) {
-    _attendanceRecords.add({
+    final item = {
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'date': date,
       'actualCount': actualCount,
       'note': note.trim(),
       'served': served,
-    });
+    };
+    _attendanceRecords.add(item);
     notifyListeners();
+    storageService.insertAttendance(item);
   }
 
   void removeAttendance(String id) {
     _attendanceRecords.removeWhere((item) => item['id'] == id);
     notifyListeners();
+    storageService.deleteAttendance(id);
   }
 
   void addMealPlan({
@@ -181,7 +207,7 @@ class AppStore extends ChangeNotifier {
     required String title,
     required String details,
   }) {
-    _mealPlans.add({
+    final item = {
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'mealType': mealType,
       'date': date,
@@ -190,8 +216,10 @@ class AppStore extends ChangeNotifier {
       'prepStatus': 'Planned',
       'preparedQuantity': 0,
       'servedQuantity': 0,
-    });
+    };
+    _mealPlans.add(item);
     notifyListeners();
+    storageService.insertMealPlan(item);
   }
 
   void updateMealPrep({
@@ -209,11 +237,18 @@ class AppStore extends ChangeNotifier {
       'servedQuantity': servedQuantity,
     };
     notifyListeners();
+    storageService.updateMealPrep(
+      id: id,
+      prepStatus: prepStatus,
+      preparedQuantity: preparedQuantity,
+      servedQuantity: servedQuantity,
+    );
   }
 
   void removeMealPlan(String id) {
     _mealPlans.removeWhere((item) => item['id'] == id);
     notifyListeners();
+    storageService.deleteMealPlan(id);
   }
 
   void addIngredient({
@@ -221,18 +256,21 @@ class AppStore extends ChangeNotifier {
     required double quantity,
     required String unit,
   }) {
-    _ingredients.add({
+    final item = {
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'name': name.trim(),
       'quantity': quantity,
       'unit': unit,
-    });
+    };
+    _ingredients.add(item);
     notifyListeners();
+    storageService.insertIngredient(item);
   }
 
   void removeIngredient(String id) {
     _ingredients.removeWhere((item) => item['id'] == id);
     notifyListeners();
+    storageService.deleteIngredient(id);
   }
 
   void recordWastage({
@@ -242,19 +280,22 @@ class AppStore extends ChangeNotifier {
     required String unit,
     String reason = '',
   }) {
-    _wastageRecords.add({
+    final item = {
       'id': DateTime.now().microsecondsSinceEpoch.toString(),
       'date': date,
       'mealTitle': mealTitle.trim(),
       'leftoverQuantity': leftoverQuantity,
       'unit': unit,
       'reason': reason.trim(),
-    });
+    };
+    _wastageRecords.add(item);
     notifyListeners();
+    storageService.insertWastage(item);
   }
 
   void removeWastage(String id) {
     _wastageRecords.removeWhere((item) => item['id'] == id);
     notifyListeners();
+    storageService.deleteWastage(id);
   }
 }
