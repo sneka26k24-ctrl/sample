@@ -4,6 +4,7 @@ import '../../core/widgets/floating_bottom_nav_bar.dart';
 import '../../core/widgets/meal_connect_logo.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
+import '../registrations/registration_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final AppStore store;
@@ -40,14 +41,7 @@ class _HomeScreenState extends State<HomeScreen> {
               onOpenMeals: () => setState(() => _selectedIndex = 2),
               onOpenAttendance: () => _showAttendanceSheet(context),
             ),
-            const _EmptySectionTab(
-              icon: Icons.how_to_reg_rounded,
-              iconColor: AppColors.primaryGreen,
-              iconBg: AppColors.softGreen,
-              title: 'No Meal Registrations Yet',
-              subtitle:
-                  'Registrations added for your community kitchen will appear here.',
-            ),
+            RegistrationScreen(store: widget.store),
             const _EmptySectionTab(
               icon: Icons.restaurant_menu_rounded,
               iconColor: AppColors.accentOrange,

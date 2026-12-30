@@ -21,10 +21,34 @@ class AppStore extends ChangeNotifier {
   List<Map<String, dynamic>> get ingredients => List.unmodifiable(_ingredients);
 
   int get registrationCount => _registrations.length;
-  int get expectedAttendance => _registrations.length;
+  int get expectedAttendance => _registrations.fold<int>(
+        0,
+        (sum, item) => sum + ((item['peopleCount'] as int?) ?? 1),
+      );
   int get mealPlanCount => _mealPlans.length;
   int get mealsServed =>
       _attendanceRecords.where((r) => r['served'] == true).length;
   int get attendanceCount => _attendanceRecords.length;
   int get ingredientCount => _ingredients.length;
+
+  void addRegistration({
+    required String name,
+    required String contactNumber,
+    required int peopleCount,
+    required DateTime mealDate,
+  }) {
+    _registrations.add({
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'name': name.trim(),
+      'contactNumber': contactNumber.trim(),
+      'peopleCount': peopleCount,
+      'mealDate': mealDate,
+    });
+    notifyListeners();
+  }
+
+  void removeRegistration(String id) {
+    _registrations.removeWhere((item) => item['id'] == id);
+    notifyListeners();
+  }
 }
