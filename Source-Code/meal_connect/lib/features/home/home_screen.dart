@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/meal_connect_logo.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
 
@@ -19,22 +20,11 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Row(
+        title: const Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.softGreen,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.restaurant_rounded,
-                color: AppColors.primaryGreen,
-                size: 22,
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Text('MealConnect'),
+            MealConnectLogo(size: 38),
+            SizedBox(width: 12),
+            Text('MealConnect'),
           ],
         ),
       ),
