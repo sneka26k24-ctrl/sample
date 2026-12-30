@@ -25,9 +25,14 @@ class AppStore extends ChangeNotifier {
         0,
         (sum, item) => sum + ((item['peopleCount'] as int?) ?? 1),
       );
+  int get totalActualAttendance => _attendanceRecords.fold<int>(
+        0,
+        (sum, item) => sum + ((item['actualCount'] as int?) ?? 0),
+      );
   int get mealPlanCount => _mealPlans.length;
-  int get mealsServed =>
-      _attendanceRecords.where((r) => r['served'] == true).length;
+  int get mealsServed => _attendanceRecords
+      .where((r) => r['served'] == true)
+      .fold<int>(0, (sum, item) => sum + ((item['actualCount'] as int?) ?? 0));
   int get attendanceCount => _attendanceRecords.length;
   int get ingredientCount => _ingredients.length;
 
@@ -49,6 +54,27 @@ class AppStore extends ChangeNotifier {
 
   void removeRegistration(String id) {
     _registrations.removeWhere((item) => item['id'] == id);
+    notifyListeners();
+  }
+
+  void recordAttendance({
+    required DateTime date,
+    required int actualCount,
+    String note = '',
+    bool served = true,
+  }) {
+    _attendanceRecords.add({
+      'id': DateTime.now().microsecondsSinceEpoch.toString(),
+      'date': date,
+      'actualCount': actualCount,
+      'note': note.trim(),
+      'served': served,
+    });
+    notifyListeners();
+  }
+
+  void removeAttendance(String id) {
+    _attendanceRecords.removeWhere((item) => item['id'] == id);
     notifyListeners();
   }
 }

@@ -4,6 +4,7 @@ import '../../core/widgets/floating_bottom_nav_bar.dart';
 import '../../core/widgets/meal_connect_logo.dart';
 import '../../core/widgets/soft_card.dart';
 import '../../state/app_store.dart';
+import '../attendance/attendance_screen.dart';
 import '../registrations/registration_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -39,7 +40,13 @@ class _HomeScreenState extends State<HomeScreen> {
               store: widget.store,
               onOpenRegistration: () => setState(() => _selectedIndex = 1),
               onOpenMeals: () => setState(() => _selectedIndex = 2),
-              onOpenAttendance: () => _showAttendanceSheet(context),
+              onOpenAttendance: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AttendanceScreen(store: widget.store),
+                  ),
+                );
+              },
             ),
             RegistrationScreen(store: widget.store),
             const _EmptySectionTab(
