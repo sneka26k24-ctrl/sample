@@ -21,6 +21,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
 
   DateTime _selectedDate = DateTime.now();
   bool _mealsServed = true;
+  int _historyView = 0; // 0 = Daily, 1 = Weekly, 2 = Monthly
 
   @override
   void initState() {
@@ -257,6 +258,32 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
               const SizedBox(height: 22),
               Text('Attendance History', style: textTheme.headlineSmall),
               const SizedBox(height: 12),
+              SegmentedButton<int>(
+                segments: const [
+                  ButtonSegment<int>(value: 0, label: Text('Daily')),
+                  ButtonSegment<int>(value: 1, label: Text('Weekly')),
+                  ButtonSegment<int>(value: 2, label: Text('Monthly')),
+                ],
+                selected: {_historyView},
+                onSelectionChanged: (selection) {
+                  setState(() => _historyView = selection.first);
+                },
+                style: ButtonStyle(
+                  backgroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return AppColors.softGreen;
+                    }
+                    return AppColors.cardWhite;
+                  }),
+                  foregroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return AppColors.primaryGreen;
+                    }
+                    return AppColors.textSecondary;
+                  }),
+                ),
+              ),
+              const SizedBox(height: 12),
               if (records.isEmpty)
                 SoftCard(
                   padding: const EdgeInsets.symmetric(
@@ -291,74 +318,204 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                     ],
                   ),
                 )
+              else if (_historyView == 0)
+                ..._buildDailyList(records, textTheme)
+              else if (_historyView == 1)
+                ..._buildGroupedList(
+                  records: records,
+                  textTheme: textTheme,
+                  isMonthly: false,
+                )
               else
-                ...records.reversed.map((item) {
-                  final date = item['date'] as DateTime?;
-                  final served = item['served'] == true;
-                  final note = '${item['note'] ?? ''}'.trim();
-                  return SoftCard(
-                    margin: const EdgeInsets.only(bottom: 10),
-                    padding: const EdgeInsets.all(16),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: served
-                                ? AppColors.softGreen
-                                : AppColors.softOrange,
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Icon(
-                            served
-                                ? Icons.check_circle_rounded
-                                : Icons.pending_rounded,
-                            color: served
-                                ? AppColors.primaryGreen
-                                : AppColors.accentOrange,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '${item['actualCount'] ?? 0} people attended',
-                                style: textTheme.titleMedium,
-                              ),
-                              Text(
-                                date != null ? _formatDate(date) : '',
-                                style: textTheme.bodyMedium,
-                              ),
-                              if (note.isNotEmpty)
-                                Text(
-                                  note,
-                                  style: textTheme.labelMedium?.copyWith(
-                                    color: AppColors.accentOrange,
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        IconButton(
-                          tooltip: 'Remove record',
-                          onPressed: () {
-                            widget.store.removeAttendance('${item['id']}');
-                          },
-                          icon: const Icon(
-                            Icons.delete_outline_rounded,
-                            color: AppColors.textSecondary,
-                          ),
-                        ),
-                      ],
-                    ),
-                  );
-                }),
+                ..._buildGroupedList(
+                  records: records,
+                  textTheme: textTheme,
+                  isMonthly: true,
+                ),
             ],
           );
         },
       ),
     );
+  }
+
+  List<Widget> _buildDailyList(
+    List<Map<String, dynamic>> records,
+    TextTheme textTheme,
+  ) {
+    final sorted = List<Map<String, dynamic>>.from(records)
+      ..sort((a, b) {
+        final da = a['date'] as DateTime? ?? DateTime(2000);
+        final db = b['date'] as DateTime? ?? DateTime(2000);
+        return db.compareTo(da);
+      });
+
+    return sorted.map((item) {
+      final date = item['date'] as DateTime?;
+      final served = item['served'] == true;
+      final note = '${item['note'] ?? ''}'.trim();
+      return SoftCard(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: served ? AppColors.softGreen : AppColors.softOrange,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                served ? Icons.check_circle_rounded : Icons.pending_rounded,
+                color: served ? AppColors.primaryGreen : AppColors.accentOrange,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${item['actualCount'] ?? 0} people attended',
+                    style: textTheme.titleMedium,
+                  ),
+                  Text(
+                    date != null ? _formatDate(date) : '',
+                    style: textTheme.bodyMedium,
+                  ),
+                  if (note.isNotEmpty)
+                    Text(
+                      note,
+                      style: textTheme.labelMedium?.copyWith(
+                        color: AppColors.accentOrange,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Remove record',
+              onPressed: () {
+                widget.store.removeAttendance('${item['id']}');
+              },
+              icon: const Icon(
+                Icons.delete_outline_rounded,
+                color: AppColors.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      );
+    }).toList();
+  }
+
+  List<Widget> _buildGroupedList({
+    required List<Map<String, dynamic>> records,
+    required TextTheme textTheme,
+    required bool isMonthly,
+  }) {
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
+
+    final Map<String, Map<String, dynamic>> groups = {};
+    for (final item in records) {
+      final date = item['date'] as DateTime?;
+      if (date == null) continue;
+
+      final DateTime sortKey;
+      final String label;
+      if (isMonthly) {
+        sortKey = DateTime(date.year, date.month);
+        label = '${months[date.month - 1]} ${date.year}';
+      } else {
+        final weekStart = date.subtract(Duration(days: date.weekday - 1));
+        final startNormalized =
+            DateTime(weekStart.year, weekStart.month, weekStart.day);
+        final weekEnd = startNormalized.add(const Duration(days: 6));
+        sortKey = startNormalized;
+        label = '${_formatDate(startNormalized)} – ${_formatDate(weekEnd)}';
+      }
+
+      final key = '${sortKey.year}-${sortKey.month}-${sortKey.day}';
+      final current = groups[key] ??
+          {
+            'label': label,
+            'sortKey': sortKey,
+            'totalAttending': 0,
+            'totalServed': 0,
+            'sessions': 0,
+          };
+      final count = (item['actualCount'] as int?) ?? 0;
+      current['totalAttending'] = (current['totalAttending'] as int) + count;
+      if (item['served'] == true) {
+        current['totalServed'] = (current['totalServed'] as int) + count;
+      }
+      current['sessions'] = (current['sessions'] as int) + 1;
+      groups[key] = current;
+    }
+
+    final sortedGroups = groups.values.toList()
+      ..sort((a, b) =>
+          (b['sortKey'] as DateTime).compareTo(a['sortKey'] as DateTime));
+
+    return sortedGroups.map((group) {
+      return SoftCard(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: AppColors.softGreen,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Icon(
+                isMonthly ? Icons.calendar_month_rounded : Icons.date_range_rounded,
+                color: AppColors.primaryGreen,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('${group['label']}', style: textTheme.titleMedium),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${group['sessions']} session(s) • ${group['totalServed']} served',
+                    style: textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  '${group['totalAttending']}',
+                  style: textTheme.headlineSmall?.copyWith(
+                    color: AppColors.accentOrange,
+                  ),
+                ),
+                Text('attending', style: textTheme.labelMedium),
+              ],
+            ),
+          ],
+        ),
+      );
+    }).toList();
   }
 }
