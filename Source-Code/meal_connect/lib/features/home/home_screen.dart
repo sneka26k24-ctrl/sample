@@ -7,6 +7,7 @@ import '../../state/app_store.dart';
 import '../attendance/attendance_screen.dart';
 import '../prep/meals_screen.dart';
 import '../registrations/registration_screen.dart';
+import '../reports/reports_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   final AppStore store;
@@ -51,14 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             RegistrationScreen(store: widget.store),
             MealsScreen(store: widget.store),
-            const _EmptySectionTab(
-              icon: Icons.settings_rounded,
-              iconColor: AppColors.primaryGreen,
-              iconBg: AppColors.softGreen,
-              title: 'Kitchen Settings',
-              subtitle:
-                  'Manage your MealConnect preferences and storage options here.',
-            ),
+            _SettingsTab(store: widget.store),
           ],
         ),
       ),
@@ -585,57 +579,95 @@ class _MetricCard extends StatelessWidget {
   }
 }
 
-class _EmptySectionTab extends StatelessWidget {
-  final IconData icon;
-  final Color iconColor;
-  final Color iconBg;
-  final String title;
-  final String subtitle;
+class _SettingsTab extends StatelessWidget {
+  final AppStore store;
 
-  const _EmptySectionTab({
-    required this.icon,
-    required this.iconColor,
-    required this.iconBg,
-    required this.title,
-    required this.subtitle,
-  });
+  const _SettingsTab({required this.store});
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: SoftCard(
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
+      children: [
+        Text('Reports & Preferences', style: textTheme.headlineSmall),
+        const SizedBox(height: 12),
+        SoftCard(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => ReportsScreen(store: store),
+              ),
+            );
+          },
+          padding: const EdgeInsets.all(16),
+          child: Row(
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: iconBg,
-                  shape: BoxShape.circle,
+                  color: AppColors.softGreen,
+                  borderRadius: BorderRadius.circular(14),
                 ),
-                child: Icon(icon, color: iconColor, size: 36),
+                child: const Icon(
+                  Icons.bar_chart_rounded,
+                  color: AppColors.primaryGreen,
+                ),
               ),
-              const SizedBox(height: 16),
-              Text(
-                title,
-                style: textTheme.headlineSmall,
-                textAlign: TextAlign.center,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Kitchen Reports', style: textTheme.titleMedium),
+                    Text(
+                      'Registrations, attendance, prepared, served & leftover food',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 8),
-              Text(
-                subtitle,
-                style: textTheme.bodyMedium,
-                textAlign: TextAlign.center,
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
               ),
             ],
           ),
         ),
-      ),
+        const SizedBox(height: 12),
+        SoftCard(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.softOrange,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.storage_rounded,
+                  color: AppColors.accentOrange,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Local SQLite Storage', style: textTheme.titleMedium),
+                    Text(
+                      'All MealConnect records are stored locally on this device.',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
