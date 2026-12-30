@@ -53,6 +53,30 @@ class AppStore extends ChangeNotifier {
     }
     return 'Blended: 60% registrations ($registeredPeopleCount) + 40% past avg ($averageHistoricalAttendance)';
   }
+
+  /// Automatically calculates required meals per session using both
+  /// registered participants and estimated attendance.
+  int get requiredMealsPerSession {
+    final registered = registeredPeopleCount;
+    final estimated = expectedAttendance;
+    if (registered == 0 && estimated == 0) return 0;
+    return registered > estimated ? registered : estimated;
+  }
+
+  /// Total required meals across all scheduled meal plans.
+  int get totalRequiredMeals {
+    if (requiredMealsPerSession == 0) return 0;
+    final sessions = _mealPlans.isEmpty ? 1 : _mealPlans.length;
+    return requiredMealsPerSession * sessions;
+  }
+
+  String get requiredMealsBasis {
+    if (requiredMealsPerSession == 0) {
+      return 'Add registrations or attendance records to calculate required meals';
+    }
+    final sessions = _mealPlans.isEmpty ? 1 : _mealPlans.length;
+    return 'Covers max of registered ($registeredPeopleCount) & estimated ($expectedAttendance) × $sessions meal session(s)';
+  }
   int get totalActualAttendance => _attendanceRecords.fold<int>(
         0,
         (sum, item) => sum + ((item['actualCount'] as int?) ?? 0),

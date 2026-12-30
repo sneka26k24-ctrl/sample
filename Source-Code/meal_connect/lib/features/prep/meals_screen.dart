@@ -129,6 +129,87 @@ class _MealsScreenState extends State<MealsScreen> {
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 108),
           children: [
             SoftCard(
+              color: AppColors.softGreen,
+              padding: const EdgeInsets.all(18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(9),
+                        decoration: BoxDecoration(
+                          color: AppColors.cardWhite,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.calculate_rounded,
+                          color: AppColors.primaryGreen,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'Required Meals (Auto)',
+                        style: textTheme.titleMedium?.copyWith(
+                          color: AppColors.primaryGreen,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${widget.store.requiredMealsPerSession}',
+                              style: textTheme.headlineMedium?.copyWith(
+                                color: AppColors.primaryGreen,
+                              ),
+                            ),
+                            Text(
+                              'Per Session',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              '${widget.store.totalRequiredMeals}',
+                              style: textTheme.headlineMedium?.copyWith(
+                                color: AppColors.accentOrange,
+                              ),
+                            ),
+                            Text(
+                              'Total Planned',
+                              style: textTheme.labelMedium?.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    widget.store.requiredMealsBasis,
+                    style: textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            SoftCard(
               padding: const EdgeInsets.all(20),
               child: Form(
                 key: _formKey,
