@@ -548,6 +548,54 @@ class _MealsScreenState extends State<MealsScreen> {
                               '${plan['details'] ?? ''}',
                               style: textTheme.bodyMedium,
                             ),
+                            const SizedBox(height: 10),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 6,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 3,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.creamSurface,
+                                    borderRadius: BorderRadius.circular(10),
+                                  ),
+                                  child: Text(
+                                    'Status: ${plan['prepStatus'] ?? 'Planned'}',
+                                    style: textTheme.labelMedium,
+                                  ),
+                                ),
+                                Text(
+                                  'Prepared: ${plan['preparedQuantity'] ?? 0}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: AppColors.primaryGreen,
+                                  ),
+                                ),
+                                Text(
+                                  'Served: ${plan['servedQuantity'] ?? 0}',
+                                  style: textTheme.labelMedium?.copyWith(
+                                    color: AppColors.accentOrange,
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            TextButton.icon(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: const Size(0, 32),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () => _showPrepSheet(context, plan),
+                              icon: const Icon(
+                                Icons.edit_note_rounded,
+                                size: 18,
+                              ),
+                              label: const Text('Update Prep'),
+                            ),
                           ],
                         ),
                       ),
@@ -566,6 +614,140 @@ class _MealsScreenState extends State<MealsScreen> {
                 );
               }),
           ],
+        );
+      },
+    );
+  }
+
+  void _showPrepSheet(BuildContext context, Map<String, dynamic> plan) {
+    final textTheme = Theme.of(context).textTheme;
+    final statuses = ['Planned', 'In Progress', 'Ready', 'Served'];
+    String selectedStatus = '${plan['prepStatus'] ?? 'Planned'}';
+    final preparedController = TextEditingController(
+      text: '${plan['preparedQuantity'] ?? 0}',
+    );
+    final servedController = TextEditingController(
+      text: '${plan['servedQuantity'] ?? 0}',
+    );
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: AppColors.creamBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return SafeArea(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  14,
+                  20,
+                  24 + MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 40,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: AppColors.borderSubtle,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Update Prep: ${plan['title'] ?? ''}',
+                      style: textTheme.headlineSmall,
+                    ),
+                    const SizedBox(height: 14),
+                    Text('Preparation Status', style: textTheme.titleSmall),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: statuses.map((status) {
+                        final selected = selectedStatus == status;
+                        return ChoiceChip(
+                          label: Text(status),
+                          selected: selected,
+                          selectedColor: AppColors.softGreen,
+                          labelStyle: TextStyle(
+                            color: selected
+                                ? AppColors.primaryGreen
+                                : AppColors.textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          onSelected: (_) {
+                            setModalState(() => selectedStatus = status);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: preparedController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Prepared Qty',
+                              prefixIcon: Icon(Icons.soup_kitchen_outlined),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TextField(
+                            controller: servedController,
+                            keyboardType: TextInputType.number,
+                            decoration: const InputDecoration(
+                              labelText: 'Meals Served',
+                              prefixIcon: Icon(Icons.room_service_outlined),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () {
+                          final prepared =
+                              int.tryParse(preparedController.text.trim()) ?? 0;
+                          final served =
+                              int.tryParse(servedController.text.trim()) ?? 0;
+                          widget.store.updateMealPrep(
+                            id: '${plan['id']}',
+                            prepStatus: selectedStatus,
+                            preparedQuantity: prepared < 0 ? 0 : prepared,
+                            servedQuantity: served < 0 ? 0 : served,
+                          );
+                          Navigator.of(context).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Meal preparation updated.'),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.save_rounded),
+                        label: const Text('Save Progress'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
         );
       },
     );

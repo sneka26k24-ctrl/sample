@@ -100,9 +100,19 @@ class AppStore extends ChangeNotifier {
         (sum, item) => sum + ((item['actualCount'] as int?) ?? 0),
       );
   int get mealPlanCount => _mealPlans.length;
-  int get mealsServed => _attendanceRecords
-      .where((r) => r['served'] == true)
-      .fold<int>(0, (sum, item) => sum + ((item['actualCount'] as int?) ?? 0));
+  int get mealsServed {
+    final fromAttendance = _attendanceRecords
+        .where((r) => r['served'] == true)
+        .fold<int>(
+          0,
+          (sum, item) => sum + ((item['actualCount'] as int?) ?? 0),
+        );
+    final fromMealPlans = _mealPlans.fold<int>(
+      0,
+      (sum, item) => sum + ((item['servedQuantity'] as int?) ?? 0),
+    );
+    return fromAttendance + fromMealPlans;
+  }
   int get attendanceCount => _attendanceRecords.length;
   int get ingredientCount => _ingredients.length;
 
@@ -160,7 +170,27 @@ class AppStore extends ChangeNotifier {
       'date': date,
       'title': title.trim(),
       'details': details.trim(),
+      'prepStatus': 'Planned',
+      'preparedQuantity': 0,
+      'servedQuantity': 0,
     });
+    notifyListeners();
+  }
+
+  void updateMealPrep({
+    required String id,
+    required String prepStatus,
+    required int preparedQuantity,
+    required int servedQuantity,
+  }) {
+    final index = _mealPlans.indexWhere((item) => item['id'] == id);
+    if (index == -1) return;
+    _mealPlans[index] = {
+      ..._mealPlans[index],
+      'prepStatus': prepStatus,
+      'preparedQuantity': preparedQuantity,
+      'servedQuantity': servedQuantity,
+    };
     notifyListeners();
   }
 
