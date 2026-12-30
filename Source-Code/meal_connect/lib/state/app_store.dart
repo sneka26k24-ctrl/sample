@@ -1,0 +1,27 @@
+import 'package:flutter/material.dart';
+import '../services/storage_service.dart';
+
+/// Holds MealConnect data in memory starting completely empty.
+/// No demo registrations, attendance records, meal plans, or predefined ingredients.
+class AppStore extends ChangeNotifier {
+  final StorageService storageService;
+
+  AppStore({this.storageService = const StorageService()});
+
+  final List<Map<String, dynamic>> _registrations = [];
+  final List<Map<String, dynamic>> _attendanceRecords = [];
+  final List<Map<String, dynamic>> _mealPlans = [];
+  final List<Map<String, dynamic>> _ingredients = [];
+
+  List<Map<String, dynamic>> get registrations =>
+      List.unmodifiable(_registrations);
+  List<Map<String, dynamic>> get attendanceRecords =>
+      List.unmodifiable(_attendanceRecords);
+  List<Map<String, dynamic>> get mealPlans => List.unmodifiable(_mealPlans);
+  List<Map<String, dynamic>> get ingredients => List.unmodifiable(_ingredients);
+
+  int get registrationCount => _registrations.length;
+  int get attendanceCount => _attendanceRecords.length;
+  int get mealPlanCount => _mealPlans.length;
+  int get ingredientCount => _ingredients.length;
+}
