@@ -7,6 +7,7 @@ import '../../state/app_store.dart';
 import '../attendance/attendance_screen.dart';
 import '../prep/meals_screen.dart';
 import '../registrations/registration_screen.dart';
+import '../reminders/reminders_screen.dart';
 import '../reports/reports_screen.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -623,6 +624,49 @@ class _SettingsTab extends StatelessWidget {
                     Text('Kitchen Reports', style: textTheme.titleMedium),
                     Text(
                       'Registrations, attendance, prepared, served & leftover food',
+                      style: textTheme.bodyMedium,
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textSecondary,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        SoftCard(
+          onTap: () {
+            Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => RemindersScreen(store: store),
+              ),
+            );
+          },
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: AppColors.softOrange,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: const Icon(
+                  Icons.notifications_active_rounded,
+                  color: AppColors.accentOrange,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Reminders & Alerts', style: textTheme.titleMedium),
+                    Text(
+                      'Registration deadlines & upcoming prep notifications',
                       style: textTheme.bodyMedium,
                     ),
                   ],
